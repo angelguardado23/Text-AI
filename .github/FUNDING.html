@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy Text AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --surface: #1a1a1a;
+            --surface2: #222222;
+            --border: #2a2a2a;
+            --text: #f0f0f0;
+            --muted: #888;
+            --purple: #7c3aed;
+            --purple-light: #a78bfa;
+            --blue: #3b82f6;
+            --green: #22c55e;
+            --gradient: linear-gradient(135deg, #7c3aed, #3b82f6);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 0 40px;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 28px 20px 0;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--blue), var(--purple-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        /* SEARCH */
+        .search-section {
+            padding: 24px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-input {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            font-size: 1rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        .search-input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--purple);
+        }
+
+        .btn-search {
+            background: var(--gradient);
+            border: none;
+            border-radius: 14px;
+            padding: 15px;
+            color: #fff;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity .2s, transform .1s;
+        }
+
+        .btn-search:active {
+            opacity: .85;
+            transform: scale(.98);
+        }
+
+        /* FILTER TABS */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 18px 16px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            flex-shrink: 0;
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .tab.active {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+        }
+
+        /* CARDS GRID */
+        .cards-label {
+            padding: 18px 16px 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cards {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: transform .15s;
+        }
+
+        .card:active {
+            transform: scale(.99);
+        }
+
+        .card-img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            background: var(--surface2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fake image placeholder with AI logo overlay */
+        .card-thumb {
+            width: 100%;
+            aspect-ratio: 16/9;
+            position: relative;
+            overflow: hidden;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ai-logos {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .ai-logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .7rem;
+        }
+
+        .card-body {
+            padding: 12px 14px 14px;
+        }
+
+        .card-tools {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: .95rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .card-desc {
+            font-size: .85rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-copy {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: none;
+            background: var(--green);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: opacity .2s, transform .1s;
+        }
+
+        .btn-copy:active {
+            opacity: .8;
+            transform: scale(.97);
+        }
+
+        .btn-ver {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: none;
+            background: var(--blue);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: opacity .2s, transform .1s;
+        }
+
+        .btn-ver:active {
+            opacity: .8;
+            transform: scale(.97);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1e1e1e;
+            border: 1px solid var(--green);
+            color: var(--green);
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-size: .9rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+            opacity: 0;
+            z-index: 999;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .8);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px 36px;
+            width: 100%;
+            max-width: 480px;
+            border-top: 1px solid var(--border);
+            animation: slideUp .3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .modal-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .modal-tools {
+            font-size: .8rem;
+            color: var(--purple-light);
+            margin-bottom: 14px;
+        }
+
+        .modal-prompt {
+            background: var(--surface2);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: .9rem;
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .modal-close {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95rem;
+            cursor: pointer;
+        }
+
+        /* NO RESULTS */
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        .no-results .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Copy Text <span style="font-style:italic">AI</span></h1>
+    </div>
+
+    <div class="search-section">
+        <input class="search-input" id="searchInput" type="text" placeholder="Buscar imágenes o textos...">
+        <button class="btn-search" onclick="doSearch()">Buscar</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="filterTab(this,'all')">Todo</button>
+        <button class="tab" onclick="filterTab(this,'sketch')">Sketch ✏️</button>
+        <button class="tab" onclick="filterTab(this,'outfit')">Outfit Ai 🪄</button>
+        <button class="tab" onclick="filterTab(this,'buscar')">buscar escri</button>
+        <button class="tab" onclick="filterTab(this,'Mejora')">Mejora de la IA</button>
+        <button class="tab" onclick="filterTab(this,'familia')">Familia</button>
+      <button class="tab" onclick="filterTab(this,'Caricature')">Caricature</button>
+    </div>
+
+    <div class="cards-label">Prompts destacados</div>
+
+    <div class="cards" id="cardsList"></div>
+    <div class="no-results" id="noResults">
+        <div class="icon">🔍</div>
+        No se encontraron prompts para "<span id="noQuery"></span>"
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-tools" id="modalTools"></div>
+            <div class="modal-prompt" id="modalPrompt"></div>
+            <button class="modal-close" onclick="closeModalDirect()">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">✓ Texto copiado</div>
+
+    <script>
+        const data = [{
+            tags: ['outfit'],
+                thumb: 'https://i.ibb.co/Q7VhL2Rd/20260705-195530.webp',
+                tools: 'ChatGPT',
+                desc: 'foto 2',
+                prompt: 'A typical official portrait of a college graduate, male, early 20s, wearing a black academic gown with yellow hood linings and a black mortarboard cap with a yellow tassel. Beneath the gown, he wears a black business suit, a crisp black dress shirt, and a black necktie. The background is solid black with subtle dark gray gradients and a faint, elegant smoke effect. The lighting is dramatic and luxurious, highlighting his face and gown with high-definition clarity. His expression is fresh, youthful, and confident; he looks directly into the camera with natural, relaxed eyes. Photorealistic, ultra-detailed, professional studio photography style, 8k, sharp focus. Do not alter facial features or clothing details.',
+            },
+            {
+                
+            tags: ['outfit'],
+                thumb: 'https://i.ibb.co/PZrvvntk/20260701-203834.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 2',
+                prompt: 'Es imagen ke jesa isko banawo',
+            },
+            {
+            tags: ['sketch'],
+                thumb: 'https://i.ibb.co/M5kTgq4B/20260629-215727.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'Genera una imagen en blanco y negro, lista para imprimir y colorear, usando la FOTO proporcionada como referencia principal. Mantén fielmente los rasgos del rostro, las expresiones y las líneas principales de la persona en la foto. Convierte a la persona en una versión estilo animación Disney, tierna y dulce, con líneas limpias, contornos definidos y sin sombras complejas. El estilo debe ser caricaturesco pero reconocible, perfecto como ilustración de libro para colorear. Fondo sencillo o en blanco, para que el enfoque esté solo en el personaje.',
+            },
+            {
+            tags: ['familia'],
+                thumb: 'https://i.ibb.co/V0WDpMMn/20260629-214419.webp',
+                tools: 'ChatGPT / Gemini / Meta AI',
+                desc: 'fotos 2',
+                prompt: 'Toma una foto con una cámara Polaroid. La foto debe parecer una foto espontánea normal con dos personas de pie, una al lado de la otra, abrazándose suavemente y sonriendo con naturalidad. Mantén sus rostros idénticos a los de las fotos de referencia. La foto debe estar ligeramente desenfocada, tener una textura de piel realista y una fuente de luz constante, como un flash en una habitación oscura. Usa una cortina blanca como fondo. Haz que el resultado parezca una foto Polaroid auténtica con colores e iluminación realistas.',
+            },
+            {
+            tags: ['familia'],
+                thumb: 'https://i.ibb.co/gM2BH5CH/20260627-174849.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'fotos 2',
+                prompt: 'Use the images I will upload to create a soft and emotional black and white artwork. Composition: On the left, a childhood version of me from a childhood photo, smiling innocently while look- ing to the right. Above it, write “1988”. On the right, a present version of me from a recent photo, sitting with one arm gently em- bracing the child version on the left while look- ing at them with a calm smile. Above it, write "1949". Background: Plain and soft studio background. Lighting: Soft, cinematic, warm, even in black and white. Style: Professional, minimal, focusing on emotion and visual connection between the two versions. Make the result look highly realistic, like a real photoshoot. Keep my original facial features unchanged. Photo size: 3:4.',
+            },
+            {
+          tags: ['sketch'],
+                thumb: 'https://i.ibb.co/LDcjBxvq/20260620-213740.webp',
+                tools: 'Gemini / ChatGPT',
+                desc: 'foto 1',
+                prompt: 'A cute black and white pencil sketch portrait of the person in the uploaded image, in a playful scribble drawing style. Automatically detect the gender and adjust the mood if male, draw with lively bold lines, if female, draw with gentle rounded lines. Use simple monochrome shading on white paper for a friendly and fun artistic look.',
+            },
+            {
+              tags: ['familia'],
+                thumb: 'https://i.ibb.co/ynws87jW/20260620-151623.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'A professional studio portrait of the same woman in the uploaded photo. Keep her real face exactly the same, natural and unedited, without any changes or alterations. She is sitting on a wooden step stool, wearing an elegant luxurious baby pink dress, designed to look sophisticated and classy. The background is a plain warm brown studio backdrop with soft even lighting. The overall look should appear realistic, refined, and natural, like a high-end fashion photoshoot.',
+            },
+            {
+          tags: ['familia'],
+                thumb: 'https://i.postimg.cc/pV8rNKQ0/Whats-App-Image-2026-06-19-at-10-13-36-PM.jpg',
+                tools: 'ChatGPT',
+                desc: 'fotos 2 / 3 / 4 /mas+',
+                prompt: 'Mix these 3 photos',
+            },
+            {
+          tags: ['Caricature'],
+                thumb: 'https://i.postimg.cc/k5ft8TbH/Whats-App-Image-2026-06-19-at-4-26-45-PM.jpg',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'Converta esta imagem em uma caricatura humoristica de desenho animado. xagere criativamente as caracteristicas faciais mais marcantes (como olhos, nariz, boca ou cabelo), mantendio a semelhança e o estilo da pessoa. Use contornos nitidos, sombreados claros e uma paleta de cores vibrantes Preserve a pose e as roupas originais, mas acrescente um leve exagero corporal, como cabeca um pouco maior e expressoes mais cômicas. o estilo deve ser limpo, expressivo e visualmente divertido, com tracos caracteristicos de caricaturas profissionais. Renderize com fundo branco ou estilizado, conforme a composicao.',
+            },
+            {
+          tags: ['Caricature'],
+                thumb: 'https://i.postimg.cc/1t7wxvRN/Whats-App-Image-2026-06-19-at-4-24-08-PM.jpg',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'Crea una caricatura CGI 3D extrema de la persona de la foto, con proporciones exageradas y rasgos faciales desproporcionados para un máximo efecto cómico. Retrato de cabeza y hombros. Estilo altamente estilizado con expresión audaz y dramática. Materiales mate ultrasuaves. Perspectiva dinámica de ángulo bajo que amplifica la presencia del personaje. Fondo [COLOR] saturado con fuerte contraste visual. Iluminación suave de estudio, sombras ambientales difuminadas y profundidad cinematográfica. Energía caricaturesca divertida y exagerada, acabado pulido de calidad de estudio, render CGI 3D premium, detalles nítidos, composición vertical 9:16',
+            },
+            {
+            
+            tags: ['outfit'],
+                thumb: 'https://i.ibb.co/Ld1RpXfv/20260612-205912.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'fotos 2',
+                prompt: 'Ponme junto con "tom"',
+            },
+            {
+                tags: ['sketch'],
+                thumb: 'https://i.ibb.co/BV2DMYvV/20260608-145700.webp',
+                tools: 'ChatGPT / Gemini / Meta AI',
+                desc: 'foto 1',
+                prompt: 'Sketch effect',
+            },
+            {
+                tags: ['outfit'],
+                thumb: 'https://i.postimg.cc/SszRNVJH/20260529-091128.jpg',
+                tools: 'ChatGPT / Gemini',
+                desc: 'fotos 2',
+                prompt: 'Ponme ese Outfit',
+            },
+            {
+                tags: ['outfit'],
+                thumb: 'https://i.ibb.co/pBdftFF1/20260529-205634.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 2',
+                prompt: 'Ponme la cara así',
+            },
+            {
+                tags: ['outfit'],
+                thumb: 'https://i.ibb.co/zW4rDzJy/20260529-204103.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'fotos 2',
+                prompt: 'Ponlos juntos de la Mano',
+            },
+            {
+                tags: ['outfit'],
+                thumb: 'https://i.ibb.co/pBPdHFZQ/20260529-213741.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'fotos 2',
+                prompt: 'Azla foto',
+            },
+            {
+                tags: ['buscar', 'anime'],
+                thumb: 'https://i.postimg.cc/zXWqbqjG/Captura-de-pantalla-2026-06-08-215232.png',
+                tools: 'pinterest / chrome',
+                desc: 'Pinterest',
+                prompt: 'Outfits de hombre',
+            },
+            {
+                tags: ['Mejora', 'moda', 'logo'],
+                thumb: 'https://i.ibb.co/XZzyxngq/20260608-224305.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'Mejora de imagen profesional de calidad ultra premium. Transforma la imagen cargada de baja calidad y borrosa en una imagen con calidad cinematográfica y un nivel de detalle extremo. Preserva el 100 % de la identidad original, la estructura facial, la expresión, la pose, la vestimenta, los accesorios, el fondo, el encuadre y la composición. NO alteres, rediseñes, reemplaces ni añadas nada. RECUPERACIÓN DE MICRODETALLES: Rasgos faciales nítidos, Textura de piel natural, Poros visibles, Hebras de cabello realistas, Ojos cristalinos, Bordes limpios y refinados. Claridad de alto contraste, profundidad intensa e iluminación cinematográfica equilibrada. Realismo digno de un póster, con detalles dramáticos pero precisos. Salida en resolución 8K, calidad ProRes y nitidez de nivel de estudio. Solo texturas fotorrealistas. Solo mejoras fieles a la fuente original. Mantén todo exactamente igual; simplemente mejora la calidad.'
+            },
+            {
+                tags: ['Mejora', 'moda', 'logo'],
+                thumb: 'https://i.ibb.co/XZzyxngq/20260608-224305.webp',
+                tags: ['Mejora', 'vintage', 'restauracion'],
+                thumb: 'https://i.ibb.co/M52JYRHC/68ff14dc57726.webp',
+                tools: 'ChatGPT / Gemini Pro',
+                desc: 'foto 1',
+                prompt: `Take this heavily damaged, cracked, faded, torn vintage photo and **restore it to pristine, high-resolution quality — without altering or losing any facial features, expression, or emotional essence of the person(s)**.
+> - **Face**: Reconstruct every detail — eyes, nose, lips, eyebrows, cheekbones — using the original photo as a guide. Do NOT invent new features. Enhance skin texture with natural pores, subtle wrinkles, and realistic lighting — but preserve the original bone structure, eye shape, and expression.
+> - **Clothing & Accessories**: Restore fabric texture, stitching, folds, and material weight. If there’s a bouquet, veil, hat, or necklace, reconstruct it with historical accuracy — no modernization.
+> - **Background**: Rebuild the background with cinematic depth — if it’s a studio backdrop, add subtle texture; if it’s outdoors, restore trees, sky, or architecture — but keep it consistent with the era.
+> - **Damage Repair**: Remove all cracks, tears, stains, water damage, and fading — but do NOT smooth out or erase natural aging lines on the face. Preserve the soul of the photo.
+> - **Lighting**: Add soft, natural studio lighting — warm golden tones from top-left, casting gentle shadows to sculpt the face and clothing. Match the original lighting mood if possible.
+> - **Resolution**: Render at **8K resolution**, with film grain texture for vintage feel, but sharp focus on the subject.
+> - **Style**: Photorealistic, cinematic, editorial portrait style — like a modern professional photo shoot of a vintage moment.
+> - **No Artifacts**: Remove all blur, noise, compression artifacts, pixelation, or color banding — but DO NOT over-sharpen or plasticize the skin.
+> - **Emotion**: Preserve the original expression.`
+            },
+            {
+                tags: ['sketch'],
+                thumb: 'https://i.postimg.cc/65vk7Zmf/Captura-de-pantalla-2026-06-11-150701.png',
+                tools: 'pinterest / chrome',
+                desc: 'Pinterest',
+                prompt: 'drawings',
+            },
+            {
+            tags: ['Mejora', 'anime'],
+                thumb: 'https://i.ibb.co/ShpJjj8/20260621-231406.webp',
+                tools: 'ChatGPT / Gemini',
+                desc: 'foto 1',
+                prompt: 'discoloration, and missing details. Then carefully colorize the image, keeping skin tones, clothing, objects, and background realistic. Preserve the original style, lighting, and atmosphere without adding new elements or changing the identity of the people.',
+            },
+        ];
+
+        let current = [...data];
+        let activeTag = 'all';
+
+        function renderCards(list) {
+            const container = document.getElementById('cardsList');
+            const noResults = document.getElementById('noResults');
+            if (!list.length) {
+                container.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            noResults.style.display = 'none';
+            container.innerHTML = list.map((item, i) => `
+    <div class="card">
+      <div class="card-thumb">
+        <img src="${item.thumb}" alt="${item.desc}" loading="lazy">
+        <div class="ai-logos">
+          ${item.tools.includes('Gemini') ? '<div class="ai-logo">✦</div>' : ''}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tools">${item.tools}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-actions">
+          <button class="btn-copy" onclick="copyPrompt(${i})">Copiar</button>
+          <button class="btn-ver" onclick="openModal(${i})">Ver</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function doSearch() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            document.getElementById('noQuery').textContent = q;
+            let filtered = activeTag === 'all' ? [...data] : data.filter(d => d.tags.includes(activeTag));
+            if (q) {
+                filtered = filtered.filter(d =>
+                    d.tools.toLowerCase().includes(q) ||
+                    d.desc.toLowerCase().includes(q) ||
+                    d.prompt.toLowerCase().includes(q)
+                );
+            }
+            current = filtered;
+            renderCards(current);
+        }
+
+        document.getElementById('searchInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') doSearch();
+        });
+
+        function filterTab(el, tag) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            activeTag = tag;
+            doSearch();
+        }
+
+        function copyPrompt(i) {
+            const item = current[i];
+            navigator.clipboard.writeText(item.prompt).then(() => showToast('✓ Texto copiado'));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function openModal(i) {
+            const item = current[i];
+            document.getElementById('modalTitle').textContent = item.desc;
+            document.getElementById('modalTools').textContent = item.tools;
+            document.getElementById('modalPrompt').textContent = item.prompt;
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal(e) {
+            if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+        }
+
+        function closeModalDirect() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        renderCards(data);
+    </script>
+</body>
+
+</html>
